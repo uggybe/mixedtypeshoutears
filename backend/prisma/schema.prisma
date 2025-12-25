@@ -1,0 +1,55 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Employee {
+  id         String    @id @default(uuid())
+  bitrixId   String    @unique
+  name       String
+  department String?
+  avatarUrl  String?
+  isActive   Boolean   @default(true)
+  messages   Message[]
+  createdAt  DateTime  @default(now())
+  updatedAt  DateTime  @updatedAt
+}
+
+model Message {
+  id          String    @id @default(uuid())
+  bitrixId    String    @unique
+  content     String
+  sentiment   Sentiment
+  score       Float
+  reason      String?
+  employeeId  String
+  employee    Employee  @relation(fields: [employeeId], references: [id])
+  messageDate DateTime
+  analyzedAt  DateTime  @default(now())
+  createdAt   DateTime  @default(now())
+}
+
+model SyncLog {
+  id           String   @id @default(uuid())
+  startedAt    DateTime @default(now())
+  completedAt  DateTime?
+  messagesCount Int      @default(0)
+  status       SyncStatus @default(RUNNING)
+  error        String?
+}
+
+enum Sentiment {
+  POSITIVE
+  NEUTRAL
+  NEGATIVE
+}
+
+enum SyncStatus {
+  RUNNING
+  COMPLETED
+  FAILED
+}
